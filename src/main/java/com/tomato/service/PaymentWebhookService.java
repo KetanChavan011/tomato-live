@@ -5,6 +5,7 @@ import com.tomato.dto.PaymentWebhookRequest;
 import com.tomato.entity.Order;
 import com.tomato.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
@@ -23,7 +24,8 @@ public class PaymentWebhookService {
     private final OrderRepository orderRepository;
     private final ObjectMapper objectMapper;
 
-    private static final String SECRET = "whsec_aiopen_r2_test";
+    @Value("${payment.webhook.secret}")
+    private String secret;
 
     @Transactional
     public void processWebhook(String signature, String rawBody) {
@@ -105,7 +107,7 @@ public class PaymentWebhookService {
             Mac mac = Mac.getInstance("HmacSHA256");
 
             mac.init(new SecretKeySpec(
-                    SECRET.getBytes(StandardCharsets.UTF_8),
+                    secret.getBytes(StandardCharsets.UTF_8),
                     "HmacSHA256"
             ));
 
